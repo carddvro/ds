@@ -1,0 +1,13 @@
+# bank data, results and local settings never leave the work computer
+data/
+results/
+local/
+COLLECTION_LOG.md
+*.db
+*.db-wal
+*.db-shm
+!sample/cw2_synthetic.db
+__pycache__/
+.pytest_cache/
+.env
+*.env

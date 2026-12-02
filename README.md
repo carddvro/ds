@@ -1,0 +1,116 @@
+# CW2 — daily collection of loan cohort status (UDE5014CM)
+
+A small data-collection system: a **read-only API** over an in-house credit warehouse, a **collector** that calls it
+every working day and stores the answers in a **project database**, and journals that show when every value was collected.
+
+> **Data in this repository is synthetic.** `sample/` contains numbers drawn from a toy random model
+> (`sample/make_synthetic.py`). They are not bank data, were not copied from bank data and were not tuned to it.
+> Real collected data, API answers and logs stay on the work computer (`data/`, `results/` are git-ignored).
+
+## Why daily collection
+
+Monthly risk marts change once a month, so collecting them daily would store the same numbers again and again.
+The collected series is the **daily state of loan cohorts**: for every product and monthly cohort of issued loans,
+how many loans are still active today and how many are 1–30, 31–60 and 61+ days past due. This series exists nowhere
+else — it is created only by collecting it day after day.
+
+One row of the API answer (9 fields):
+
+| field | meaning |
+|---|---|
+| `snapshot_date` | date of the source snapshot |
+| `product_id` | loan product (4 consumer loan, 24 mortgage, 34 car loan, 51 microloan) |
+| `cohort_month` | month of issue (first day) |
+| `cohort_age` | months from `cohort_month` to `snapshot_date` |
+| `n_issued` | loans issued in the cohort |
+| `n_active` | loans still active on `snapshot_date` |
+| `n_dpd_1_30`, `n_dpd_31_60`, `n_dpd_61_plus` | active loans by days past due (0 = current, not in a bucket) |
+
+Cells with fewer than 30 loans are neither served nor stored. Only aggregates leave the warehouse — no loan keys.
+
+The history before the start of collection is loaded **once** as a backfill of vintage shares
+(ever 30/60/90 days past due by month on book) and is stored separately (`vintage_backfill`, `source = 'backfill'`).
+
+## Architecture
+
+```
+ in-house warehouse (read-only views)          work computer only
+ ┌────────────────────────────┐   SQL    ┌──────────────────────────┐  HTTP 127.0.0.1:8765  ┌────────────────────┐
+ │ cohort status view          │ ◄─────── │ API (FastAPI)            │ ◄──────────────────── │ collector          │
+ │ load state view             │          │  data_source: Trino      │   Bearer token        │  collect.py        │
+ │ vintage view                │          │  (tests/demo: SQLite)    │                       │  08:45 Mon–Fri     │
+ └────────────────────────────┘          │  -> api_request_log      │                       └─────────┬──────────┘
+                                          └──────────────────────────┘                                 ▼
+                                                                                  project database (SQLite, data/cw2.db)
+                                                                                  collection_run · cohort_status
+                                                                                  vintage_backfill · raw_response
+                                                                                  api_request_log · analysis views
+```
+
+| folder | content |
+|---|---|
+| `api/` | `main.py` — endpoints `/health`, `/v1/ping`, `/v1/cohort-status`, `/v1/vintage`; token check; request log |
+| `data_source/` | source layer: `TrinoSource` (in-house, read-only) and `SQLiteSource` (synthetic sample) |
+| `collector/` | `collect.py` — daily collection, `--backfill`, `--ping`; `validate.py` — checks of answers |
+| `db/` | `schema.sql` — tables, constraints, append-only triggers, analysis views; `apply_schema.py` |
+| `sample/` | `make_synthetic.py`, `cw2_synthetic.db` + CSV, `demo.py` |
+| `tests/` | `pytest` tests on the synthetic sample |
+| `tools/` | `check_clean.py` — check that nothing private is about to be committed |
+
+### Project database
+
+* `products` — reference; `collection_run` — one row per collector run (`ok` / `duplicate` / `failed`,
+  `daily` / `backfill`, real start and finish time); `cohort_status` — the collected series, key
+  (`snapshot_date`, `product_id`, `cohort_month`); `vintage_backfill`; `api_request_log`; `raw_response` (raw JSON).
+* `CHECK` constraints: non-negative counters, buckets ≤ active ≤ issued, issued ≥ 30, ISO dates, cohort ≤ snapshot.
+* Journals are append-only: triggers forbid deleting rows and changing a finished run.
+* Views: `v_bucket_share` (shares of buckets), `v_bucket_change` (day-to-day net change of every bucket).
+
+### Honest journals
+
+Every row carries the real time of the real event. Nothing is back-dated; finished runs cannot be edited.
+A snapshot that is already stored gives `duplicate` and writes nothing (weekends, holidays).
+If the source load is incomplete, the API answers 503 and the collector records `failed`: the database keeps the last
+complete state. The collector only calls the API inside the approved collection window (default 08:00–09:00).
+
+## Run on the synthetic sample (no bank access needed)
+
+```
+pip install -r requirements.txt
+py sample/make_synthetic.py                 # (re)creates sample/cw2_synthetic.db and CSV
+py -m pytest                                # tests
+py sample/demo.py --days 5                  # 5 days of collection + backfill into data/demo.db, in one process
+```
+
+Real HTTP on the sample (Windows `cmd`):
+
+```
+set CW2_DB=data\demo_http.db
+set CW2_API_TOKEN=demo-token-synthetic-only
+set CW2_SAMPLE_ASOF=2026-01-28
+py -m uvicorn api.main:app --host 127.0.0.1 --port 8765
+```
+
+second window, same `CW2_DB` and `CW2_API_TOKEN`:
+
+```
+py -m collector.collect --ping
+set CW2_COLLECT_WINDOW=00:00-23:59
+py -m collector.collect
+py -m collector.collect                     # again: duplicate
+py -m collector.collect --backfill
+```
+
+## What works only inside the bank
+
+`CW2_DATA_SOURCE=trino` reads the in-house views through the organisation's connection-profile helper
+(`db_profiles.py`, not part of this repository). Names of catalog, schema and views come only from environment variables
+(`CW2_SRC_SCHEMA`, `CW2_SRC_COHORT_VIEW`, `CW2_SRC_STATE_VIEW`, `CW2_SRC_VINTAGE_VIEW`, `CW2_TRINO_PROFILE`,
+`CW2_PROFILES_DIR`; see `settings.py`). The daily source refresh, the views and the Windows scheduled tasks are
+in-house and are not published.
+
+## Security
+
+* The API listens on `127.0.0.1` only; token from `CW2_API_TOKEN` only — never printed, logged or committed.
+* Without a token: 401; if the server has no token configured: 503 (fail closed).
+* `tools/check_clean.py` runs before every commit: no private folders, user paths, tokens or in-house names.
