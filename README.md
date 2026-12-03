@@ -55,7 +55,8 @@ The history before the start of collection is loaded **once** as a backfill of v
 | `db/` | `schema.sql` — tables, constraints, append-only triggers, analysis views; `apply_schema.py` |
 | `sample/` | `make_synthetic.py`, `cw2_synthetic.db` + CSV, `demo.py` |
 | `tests/` | `pytest` tests on the synthetic sample |
-| `tools/` | `check_clean.py` — check that nothing private is about to be committed |
+| `tools/` | `check_clean.py` — check that nothing private is about to be committed; `make_public_log.py` — public copy of the journal |
+| `COLLECTION_LOG_public.md` | public copy of the local collection journal (in-house names replaced, dates, statuses and numbers unchanged) |
 
 ### Project database
 
@@ -101,6 +102,9 @@ py -m collector.collect                     # again: duplicate
 py -m collector.collect --backfill
 ```
 
+The one-off backfill waits while a daily collection is still running (at most until the end of the window), so the two
+never write to the project database at the same time.
+
 ## What works only inside the bank
 
 `CW2_DATA_SOURCE=trino` reads the in-house views through the organisation's connection-profile helper
@@ -114,3 +118,13 @@ in-house and are not published.
 * The API listens on `127.0.0.1` only; token from `CW2_API_TOKEN` only — never printed, logged or committed.
 * Without a token: 401; if the server has no token configured: 503 (fail closed).
 * `tools/check_clean.py` runs before every commit: no private folders, user paths, tokens or in-house names.
+
+## Before every commit
+
+```
+py tools/make_public_log.py     # rebuild COLLECTION_LOG_public.md from the local COLLECTION_LOG.md
+py tools/check_clean.py         # must print RESULT: CLEAN
+py -m pytest
+```
+
+The journal itself (`COLLECTION_LOG.md`) stays on the work computer; only its public copy is committed.

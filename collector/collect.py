@@ -12,6 +12,8 @@ Daily run
   5. raw JSON -> raw_response; checks: 9 fields, types, one snapshot date, products, counters >= 0,
      buckets <= active <= issued, issued >= 30; any failure -> 'failed' (the raw answer stays for analysis);
   6. rows -> cohort_status in one transaction; run -> 'ok'.
+Backfill (one-off) first waits while another collector run is still 'running' (the daily collection at 08:45),
+so the two never write to the project database at the same time; it waits at most until the end of the window.
 Errors are stored as the exception class and a safe text; the token is never printed or stored.
 """
 from __future__ import annotations
@@ -21,6 +23,7 @@ import datetime as dt
 import json
 import sqlite3
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -137,10 +140,35 @@ def collect_daily(con: sqlite3.Connection, client: httpx.Client, check_window: b
         return {"run_id": run_id, "status": "failed", "rows": 0, "note": safe(e)}
 
 
+RUNNING_STALE_MIN = 30      # a 'running' row older than this is a crashed run, not a running one
+
+
+def other_running(con: sqlite3.Connection) -> int:
+    since = (dt.datetime.now() - dt.timedelta(minutes=RUNNING_STALE_MIN)).strftime("%Y-%m-%d %H:%M:%S")
+    return con.execute("SELECT count(*) FROM collection_run WHERE status = 'running' AND started_at >= ?",
+                       (since,)).fetchone()[0]
+
+
+def wait_for_other_runs(con: sqlite3.Connection, check_window: bool = True, poll_s: float = 10,
+                        max_wait_s: float = 15 * 60) -> str:
+    """Wait while another collector run is 'running'. Returns '' when free, else the reason to give up."""
+    t0 = time.time()
+    while other_running(con):
+        if check_window and not in_window():
+            return "another collector run was still running at the end of the collection window"
+        if time.time() - t0 > max_wait_s:
+            return f"another collector run was still running after {max_wait_s / 60:.0f} min"
+        time.sleep(poll_s)
+    return ""
+
+
 def collect_backfill(con: sqlite3.Connection, client: httpx.Client, check_window: bool = True) -> dict:
+    busy = wait_for_other_runs(con, check_window)         # before our own row: nothing is written while waiting
     run_id = start_run(con, "backfill")
     api_version = None
     try:
+        if busy:
+            raise CollectError(busy)
         done = con.execute("SELECT count(*) FROM vintage_backfill").fetchone()[0]
         if done:
             finish_run(con, run_id, "duplicate", 0, f"backfill is already loaded ({done} rows); it is loaded once")

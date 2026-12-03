@@ -136,3 +136,22 @@ def test_collector_failures_are_recorded(sample_db, project_db, env_token, monke
     assert r["status"] == "failed" and "CW2_API_TOKEN" in r["note"]
     st = [x[0] for x in con.execute("SELECT status FROM collection_run")]
     assert st == ["failed", "failed"]
+
+
+def test_backfill_waits_for_a_running_daily_collection(sample_db, project_db, env_token, monkeypatch):
+    import threading
+
+    from collector import collect
+    con = connect(project_db)
+    apply_schema(con)
+    daily = collect.start_run(con, "daily")                              # the 08:45 run is still running
+    assert collect.wait_for_other_runs(con, check_window=False, poll_s=0.02, max_wait_s=0.1) != ""
+    threading.Timer(0.2, lambda: collect.finish_run(connect(project_db), daily, "ok", 0, "done")).start()
+    assert collect.wait_for_other_runs(con, check_window=False, poll_s=0.02, max_wait_s=5) == ""   # free after it ends
+    daily2 = collect.start_run(con, "daily")
+    monkeypatch.setattr(collect, "wait_for_other_runs",
+                        lambda c, w=True: "another collector run was still running after 0 min")
+    r = collect.collect_backfill(con, make_client(sample_db, project_db), check_window=False)
+    assert r["status"] == "failed" and "still running" in r["note"]
+    assert con.execute("SELECT count(*) FROM vintage_backfill").fetchone()[0] == 0
+    collect.finish_run(con, daily2, "ok")

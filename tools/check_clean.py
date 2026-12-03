@@ -42,10 +42,23 @@ def forbidden_words() -> list[str]:
     return [w.strip() for w in f.read_text(encoding="utf-8").splitlines() if w.strip() and not w.startswith("#")]
 
 
+def api_token() -> str:
+    """CW2_API_TOKEN of this process, or (Windows) the user variable set with setx. Only compared, never printed."""
+    token = os.environ.get("CW2_API_TOKEN", "")
+    if not token and sys.platform == "win32":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+                token = str(winreg.QueryValueEx(k, "CW2_API_TOKEN")[0])
+        except OSError:
+            token = ""
+    return token
+
+
 def main() -> int:
     files = tracked_files()
     words = forbidden_words()
-    token = os.environ.get("CW2_API_TOKEN", "")
+    token = api_token()
     tok_file = ROOT / "local" / "api_token.txt"
     secrets_ = [s for s in {token, tok_file.read_text(encoding="ascii").strip() if tok_file.exists() else ""} if s]
     problems = []
