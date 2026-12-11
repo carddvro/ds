@@ -1,0 +1,2 @@
+# evidence files keep LF so their SHA-256 in evidence/MANIFEST.csv matches on any checkout
+evidence/** text eol=lf
