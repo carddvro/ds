@@ -1,0 +1,109 @@
+
+=== 2026-12-10 07:30:00 start daily_load
+[run_daily] run_id=20261210_073000_cea735 старт 2026-12-10 07:30:00
+  query exists <project_table:load_log> 0.6 с, строк 1
+  query loaded ranges 0.3 с, строк 15
+  query oracle day counts 1.2 с, строк 2
+  query calendar 0.2 с, строк 635
+  stmt drop <project_table:t1_inc_a> 0.2 с, строк None
+  stmt create <project_table:t1_inc_a> (no data) 0.7 с, строк 0
+  stmt drop <project_table:t1_inc_b> 0.2 с, строк None
+  stmt create <project_table:t1_inc_b> (no data) 0.5 с, строк 0
+  stmt T1 A 2026-12-07 30.2 с, строк 1136992
+  stmt T1 B 2026-12-07 3.6 с, строк 353030
+  stmt T1 A 2026-12-09 9.3 с, строк 1137042
+  stmt T1 B 2026-12-09 3.7 с, строк 329129
+  query T1 chunk check 2.1 с, строк 1
+  query exists <project_table:loan_events> 0.2 с, строк 1
+  query exists <project_table:loan_events_bak_d_20261210> 0.3 с, строк 1
+  stmt bak <project_table:loan_events_bak_d_20261210> 5.8 с, строк 2099726
+  stmt drop <project_table:loan_events_new> 0.0 с, строк None
+  stmt create <project_table:loan_events_new> 10.2 с, строк 2104691
+  query count <project_table:loan_events_new> 0.2 с, строк 1
+  query count <project_table:loan_events> 0.2 с, строк 1
+  query keys new 1.0 с, строк 1
+  query old keys kept 0.6 с, строк 1
+  stmt drop <project_table:loan_events> 0.1 с, строк None
+  stmt swap <project_table:loan_events> 5.5 с, строк 2104691
+  query count <project_table:loan_events> 0.2 с, строк 1
+  stmt drop <project_table:loan_events_new> 0.2 с, строк None
+  query T1 n_snap 0.2 с, строк 1
+  stmt load log T1 loaded 0.5 с, строк 1
+  stmt drop <project_table:t2_inc_stage> 0.2 с, строк None
+  stmt create <project_table:t2_inc_stage> (no data) 0.8 с, строк 0
+  stmt T2 kur 19 2026-12-07 2.3 с, строк 9467
+  stmt T2 kur 11 2026-12-07 2.2 с, строк 993
+  stmt T2 kur 19 2026-12-09 2.2 с, строк 7654
+  stmt T2 kur 11 2026-12-09 2.0 с, строк 1019
+  query T2 new keys 0.8 с, строк 1
+  query count <project_table:loan_features> 0.1 с, строк 1
+  query exists <project_table:loan_features> 0.3 с, строк 1
+  query exists <project_table:loan_features_bak_d_20261210> 0.3 с, строк 1
+  stmt bak <project_table:loan_features_bak_d_20261210> 3.7 с, строк 875400
+  stmt drop <project_table:loan_features_new> 0.1 с, строк None
+  stmt create <project_table:loan_features_new> 4.0 с, строк 879765
+  query count <project_table:loan_features_new> 0.2 с, строк 1
+  query count <project_table:loan_features> 0.1 с, строк 1
+  query keys new 0.6 с, строк 1
+  query old keys kept 1.3 с, строк 1
+  stmt drop <project_table:loan_features> 0.3 с, строк None
+  stmt swap <project_table:loan_features> 3.8 с, строк 879765
+  query count <project_table:loan_features> 0.2 с, строк 1
+  stmt drop <project_table:loan_features_new> 0.2 с, строк None
+  stmt load log T2 loaded 0.5 с, строк 1
+  query count <project_table:snap_counts> 0.2 с, строк 1
+  query exists <project_table:snap_counts> 0.3 с, строк 1
+  query exists <project_table:snap_counts_bak_d_20261210> 0.2 с, строк 1
+  stmt bak <project_table:snap_counts_bak_d_20261210> 0.6 с, строк 635
+  stmt drop <project_table:snap_counts_new> 0.1 с, строк None
+  stmt create <project_table:snap_counts_new> 0.6 с, строк 637
+  query count <project_table:snap_counts_new> 0.2 с, строк 1
+  query count <project_table:snap_counts> 0.1 с, строк 1
+  query keys new 0.2 с, строк 1
+  query old keys kept 0.3 с, строк 1
+  stmt drop <project_table:snap_counts> 0.2 с, строк None
+  stmt swap <project_table:snap_counts> 0.6 с, строк 637
+  query count <project_table:snap_counts> 0.2 с, строк 1
+  stmt drop <project_table:snap_counts_new> 0.1 с, строк None
+  query count <project_table:snap_calendar> 0.2 с, строк 1
+  query exists <project_table:snap_calendar> 0.2 с, строк 1
+  query exists <project_table:snap_calendar_bak_d_20261210> 0.2 с, строк 1
+  stmt bak <project_table:snap_calendar_bak_d_20261210> 0.6 с, строк 635
+  stmt drop <project_table:snap_calendar_new> 0.0 с, строк None
+  stmt create <project_table:snap_calendar_new> 0.6 с, строк 637
+  query count <project_table:snap_calendar_new> 0.2 с, строк 1
+  query count <project_table:snap_calendar> 0.1 с, строк 1
+  query keys new 0.2 с, строк 1
+  query old keys kept 0.3 с, строк 1
+  stmt drop <project_table:snap_calendar> 0.1 с, строк None
+  stmt swap <project_table:snap_calendar> 0.9 с, строк 637
+  query count <project_table:snap_calendar> 0.2 с, строк 1
+  stmt drop <project_table:snap_calendar_new> 0.2 с, строк None
+  stmt load log calendar loaded 0.5 с, строк 1
+  query list _bak_ 0.3 с, строк 22
+  query server now 0.0 с, строк 1
+  query created <project_table:backtest_bak_20261130> 0.2 с, строк 1
+  query created <project_table:backtest_bak_20261202> 0.2 с, строк 1
+  query created <project_table:forecast_bak_20261130> 0.2 с, строк 1
+  query created <project_table:forecast_bak_20261202> 0.2 с, строк 1
+  query count <project_table:loan_events> 0.2 с, строк 1
+  query count <project_table:loan_events_bak_d_20261204> 0.2 с, строк 1
+  stmt drop <project_table:loan_events_bak_d_20261204> 0.2 с, строк None
+  query count <project_table:loan_features> 0.2 с, строк 1
+  query count <project_table:loan_features_bak_d_20261204> 0.2 с, строк 1
+  stmt drop <project_table:loan_features_bak_d_20261204> 0.1 с, строк None
+  query count <project_table:snap_calendar> 0.1 с, строк 1
+  query count <project_table:snap_calendar_bak_d_20261204> 0.2 с, строк 1
+  stmt drop <project_table:snap_calendar_bak_d_20261204> 0.2 с, строк None
+  query count <project_table:snap_counts> 0.1 с, строк 1
+  query count <project_table:snap_counts_bak_d_20261204> 0.2 с, строк 1
+  stmt drop <project_table:snap_counts_bak_d_20261204> 0.2 с, строк None
+[run_daily] ok за 118.5 с; rows=2
+=== 2026-12-10 07:31:59 end daily_load rc=0
+
+=== 2026-12-10 08:15:00 start daily_load
+[run_daily] run_id=20261210_081500_84c6fc старт 2026-12-10 08:15:00
+  query exists <project_table:load_log> 0.8 с, строк 1
+  query loaded ranges 0.2 с, строк 18
+[run_daily] ok за 1.5 с; rows=0
+=== 2026-12-10 08:15:01 end daily_load rc=0

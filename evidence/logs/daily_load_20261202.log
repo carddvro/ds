@@ -1,0 +1,7 @@
+
+=== 2026-12-02 19:46:12 start daily_load
+[run_daily] run_id=20261202_194612_fd3d14 старт 2026-12-02 19:46:12
+  query exists <project_table:load_log> 0.4 с, строк 1
+  query loaded ranges 0.3 с, строк 6
+[run_daily] ok за 1.1 с; rows=0
+=== 2026-12-02 19:46:13 end daily_load rc=0

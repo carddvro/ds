@@ -1,0 +1,16 @@
+
+=== 2026-12-08 07:30:01 start daily_load
+[run_daily] run_id=20261208_073001_6c1e0b старт 2026-12-08 07:30:01
+  query exists <project_table:load_log> 0.4 с, строк 1
+  query loaded ranges 0.7 с, строк 15
+[run_daily] failed за 42.3 с; rows=0
+[run_daily] ОШИБКА: TrinoExternalError: JDBC_ERROR: UCP-29: Failed to get a connection
+=== 2026-12-08 07:30:43 end daily_load rc=1
+
+=== 2026-12-08 08:15:00 start daily_load
+[run_daily] run_id=20261208_081500_872417 старт 2026-12-08 08:15:00
+  query exists <project_table:load_log> 0.3 с, строк 1
+  query loaded ranges 0.2 с, строк 15
+[run_daily] failed за 39.7 с; rows=0
+[run_daily] ОШИБКА: TrinoExternalError: JDBC_ERROR: UCP-29: Failed to get a connection
+=== 2026-12-08 08:15:40 end daily_load rc=1

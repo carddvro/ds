@@ -3,9 +3,14 @@
 A small data-collection system: a **read-only API** over an in-house credit warehouse, a **collector** that calls it
 every working day and stores the answers in a **project database**, and journals that show when every value was collected.
 
-> **Data in this repository is synthetic.** `sample/` contains numbers drawn from a toy random model
-> (`sample/make_synthetic.py`). They are not bank data, were not copied from bank data and were not tuned to it.
-> Real collected data, API answers and logs stay on the work computer (`data/`, `results/` are git-ignored).
+> **Two kinds of data are in this repository, kept apart:**
+> * `sample/` — **synthetic** numbers from a toy random model (`sample/make_synthetic.py`), used only by the tests and
+>   the offline demo. They are not bank data, were not copied from bank data and were not tuned to it.
+> * `evidence/` — a **snapshot of the real collected data, forecasts and logs** (cohort-level aggregates only, no loan
+>   keys, no personal fields), made by `tools/export_evidence.py` with in-house names replaced by neutral ones.
+>   See [Evidence snapshot](#evidence-snapshot).
+>
+> The live project database (`data/`), raw logs (`results/`) and local settings (`local/`) stay git-ignored.
 
 ## Why daily collection
 
@@ -113,6 +118,29 @@ never write to the project database at the same time.
 `CW2_PROFILES_DIR`; see `settings.py`). The daily source refresh, the views and the Windows scheduled tasks are
 in-house and are not published.
 
+## Evidence snapshot
+
+`evidence/` is rebuilt by `py tools/export_evidence.py` (the project database is opened read-only).
+`evidence/MANIFEST.csv` lists every file with its row count, SHA-256, source and export time.
+
+| folder | content | what it is |
+|---|---|---|
+| `evidence/collected/cohort_status.csv` | daily cohort status: product × issue month, issued / active / 1–30 / 31–60 / 61+ days past due | **primary data**: collected by this system through the API, one snapshot per working day since 2026-12-04 |
+| `evidence/collected/collection_run.csv` | every collector run: start, finish, status (ok / duplicate / failed), rows, snapshot date, reason | provenance of the primary data, failures included |
+| `evidence/collected/api_request_log.csv`, `raw_response.jsonl` | every API request and every raw API answer | audit trail |
+| `evidence/collected/vintage_backfill.csv` | ever 30/60/90 by month on book, loaded once on 2026-12-04 | **history before collection started — not primary data** |
+| `evidence/forecast/` | latest monthly NPL forecast (ever60 at 3 months on book) and backtest, cohort level | model output (see below) |
+| `evidence/logs/` | model pipeline run journal (append-only), per-query statistics, daily collector / loader / API logs, clean checks | what ran, when and with what result |
+
+**Where the forecast comes from.** The NPL model (logistic regression and a cohort baseline) was trained on 2026-11-29
+on a loan-level table built directly from the in-house warehouse, *before* this collector existed (2026-12-04). The
+collector does not feed the model: its series is used to monitor the forecast while the cohorts mature. The model code
+reads in-house tables and is not yet in this repository.
+
+**Known gaps in the primary series** (all recorded in `collection_run.csv` and `COLLECTION_LOG_public.md`):
+03.12 no API token; 05.12 computer off, nothing ran; 07.12 API not running; 08.12 public holiday (no source snapshot);
+08–09.12 source database refused connections (UCP-29), so the 2026-12-07 state was never collected.
+
 ## Security
 
 * The API listens on `127.0.0.1` only; token from `CW2_API_TOKEN` only — never printed, logged or committed.
@@ -123,6 +151,7 @@ in-house and are not published.
 
 ```
 py tools/make_public_log.py     # rebuild COLLECTION_LOG_public.md from the local COLLECTION_LOG.md
+py tools/export_evidence.py     # rebuild evidence/ (collected data, forecasts, logs) without in-house names
 py tools/check_clean.py         # must print RESULT: CLEAN
 py -m pytest
 ```

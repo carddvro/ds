@@ -1,0 +1,28 @@
+clean check 2026-12-02 19:48:07: files 24, forbidden names checked 16, token checked yes
+RESULT: CLEAN
+
+files:
+.gitignore
+README.md
+api/__init__.py
+api/main.py
+collector/__init__.py
+collector/collect.py
+collector/validate.py
+data_source/__init__.py
+data_source/sqlite_source.py
+data_source/trino_source.py
+db/__init__.py
+db/apply_schema.py
+db/schema.sql
+requirements.txt
+sample/cohort_status.csv
+sample/collection_run.csv
+sample/cw2_synthetic.db
+sample/demo.py
+sample/make_synthetic.py
+sample/vintage_backfill.csv
+settings.py
+tests/conftest.py
+tests/test_cw2.py
+tools/check_clean.py

@@ -1,0 +1,10 @@
+run_id,started_at,finished_at,status,source,rows,api_version,snapshot_date,note
+20261203_084501_3d1de6,2026-12-03 08:45:01,2026-12-03 08:45:01,failed,daily,0,,,CollectError: CW2_API_TOKEN is not set
+20261203_085001_372d23,2026-12-03 08:50:01,2026-12-03 08:50:01,failed,backfill,0,,,CollectError: CW2_API_TOKEN is not set
+20261204_084501_dfde66,2026-12-04 08:45:01,2026-12-04 08:45:04,ok,daily,88,1.0.0,2026-12-03,snapshot 2026-12-03: 88 cohort rows
+20261204_085001_c74606,2026-12-04 08:50:01,2026-12-04 08:50:10,ok,backfill,717,1.0.0,,vintage backfill: 717 rows (history before collection)
+20261207_084501_9238f8,2026-12-07 08:45:01,2026-12-07 08:45:03,failed,daily,0,,,CollectError: API does not answer /health (ConnectError)
+20261208_084501_1fe3b1,2026-12-08 08:45:01,2026-12-08 08:45:04,ok,daily,88,1.0.0,2026-12-04,snapshot 2026-12-04: 88 cohort rows
+20261209_084500_45fd9b,2026-12-09 08:45:00,2026-12-09 08:45:04,duplicate,daily,0,1.0.0,2026-12-04,snapshot 2026-12-04 is already stored
+20261210_084500_1508bc,2026-12-10 08:45:00,2026-12-10 08:45:03,ok,daily,88,1.0.0,2026-12-09,snapshot 2026-12-09: 88 cohort rows
+20261211_084500_7bfb5e,2026-12-11 08:45:00,2026-12-11 08:45:04,ok,daily,88,1.0.0,2026-12-10,snapshot 2026-12-10: 88 cohort rows

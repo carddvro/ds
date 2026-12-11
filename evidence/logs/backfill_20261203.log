@@ -1,0 +1,4 @@
+
+=== 2026-12-03 08:50:00 start backfill
+{"run_id": "20261203_085001_372d23", "status": "failed", "rows": 0, "note": "CollectError: CW2_API_TOKEN is not set"}
+=== 2026-12-03 08:50:01 end backfill rc=1
