@@ -1,0 +1,12 @@
+"""S07d — удаление project.project.pd_t2_stage (раздел 4a) после успешной проверки S07c."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import config  # noqa: E402
+from common import drop_4a  # noqa: E402
+
+TABLE = f"{config.PROJECT}.pd_t2_stage"
+
+if __name__ == "__main__":
+    drop_4a(__file__, TABLE, __doc__, "удаление промежуточной таблицы T2 pd_t2_stage")

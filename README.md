@@ -135,7 +135,7 @@ in-house and are not published.
 **Where the forecast comes from.** The NPL model (logistic regression and a cohort baseline) was trained on 2026-11-29
 on a loan-level table built directly from the in-house warehouse, *before* this collector existed (2026-12-04). The
 collector does not feed the model: its series is used to monitor the forecast while the cohorts mature. The model code
-reads in-house tables and is not yet in this repository.
+is published in [`model_pipeline/`](model_pipeline/README.md): a copy with in-house names replaced, runnable only inside the bank.
 
 **Known gaps in the primary series** (all recorded in `collection_run.csv` and `COLLECTION_LOG_public.md`):
 03.12 no API token; 05.12 computer off, nothing ran; 07.12 API not running; 08.12 public holiday (no source snapshot);
@@ -152,6 +152,7 @@ reads in-house tables and is not yet in this repository.
 ```
 py tools/make_public_log.py     # rebuild COLLECTION_LOG_public.md from the local COLLECTION_LOG.md
 py tools/export_evidence.py     # rebuild evidence/ (collected data, forecasts, logs) without in-house names
+py tools/export_model_code.py   # rebuild model_pipeline/ (model code and conclusions) without in-house names
 py tools/check_clean.py         # must print RESULT: CLEAN
 py -m pytest
 ```
