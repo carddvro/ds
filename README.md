@@ -128,7 +128,9 @@ py analysis/mob6_compare.py                 # MOB6 analysis on evidence/collecte
 
 > **Note on `analysis/mob6_compare.py`.** Each run writes a **new** prospective-forecast file
 > `results/mob6/prospective_predictions_<date>_<time>.csv` stamped with the time of that run. It also rewrites the
-> retrospective backtest and `metrics_mob6.json`, which come out the same apart from `created_at`. The original
+> retrospective backtest, `metrics_mob6.json` and the figures `report/figures/mob6_*.png`, which come out the same
+> apart from `created_at` (checked on a clean clone; the script hash `script_sha256_12` stays `3aa709af3559` because
+> `.gitattributes` keeps `analysis/` with LF line ends). The original
 > prospective forecasts made before their outcomes were known are in
 > **`results/mob6/prospective_predictions_20261214_112618.csv`** (created 2026-12-14 11:26:06 +05:00). They are listed
 > in `docs/PREDICTIONS_REGISTER.csv`. A file from a later run is a reproduction, not a new forecast. The tested commit and

@@ -1,3 +1,6 @@
 # evidence files keep LF so their SHA-256 in evidence/MANIFEST.csv matches on any checkout
 evidence/** text eol=lf
 model_pipeline/** text eol=lf
+# MOB6 analysis keeps LF so the script hash in results/mob6/metrics_mob6.json (sha256 3aa709af3559) matches on any checkout
+analysis/** text eol=lf
+results/mob6/** text eol=lf
