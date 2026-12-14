@@ -26,3 +26,5 @@ id,ts,method,endpoint,params,rows,status_code,duration_ms,api_version
 25,2026-12-10 08:45:03,GET,/v1/cohort-status,cohort_from=2025-01-01,88,200,3076.4,1.0.0
 26,2026-12-11 08:45:01,GET,/health,,,200,17.0,1.0.0
 27,2026-12-11 08:45:04,GET,/v1/cohort-status,cohort_from=2025-01-01,88,200,2999.2,1.0.0
+28,2026-12-14 08:45:01,GET,/health,,,200,21.3,1.0.0
+29,2026-12-14 08:45:04,GET,/v1/cohort-status,cohort_from=2025-01-01,88,200,2867.3,1.0.0

@@ -1,0 +1,40 @@
+
+=== 2026-12-14 07:30:00 start daily_load
+Traceback (most recent call last):
+  File "<local_path>", line 99, in <module>
+    main()
+    ~~~~^^
+  File "<local_path>", line 70, in main
+    with Step(__file__, args, {"deadline": config.DEADLINE}) as st:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local_path>", line 140, in __enter__
+    run_log(self.run_id, self.script, self.started, status="started", params=self.params)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local_path>", line 109, in run_log
+    with RUN_LOG.open("a", newline="", encoding="utf-8") as f:
+         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local_path>", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '<project_table:pipeline\\logs\\run_log.csv>'
+=== 2026-12-14 07:30:00 end daily_load rc=1
+
+=== 2026-12-14 08:15:00 start daily_load
+Traceback (most recent call last):
+  File "<local_path>", line 99, in <module>
+    main()
+    ~~~~^^
+  File "<local_path>", line 70, in main
+    with Step(__file__, args, {"deadline": config.DEADLINE}) as st:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local_path>", line 140, in __enter__
+    run_log(self.run_id, self.script, self.started, status="started", params=self.params)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local_path>", line 109, in run_log
+    with RUN_LOG.open("a", newline="", encoding="utf-8") as f:
+         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local_path>", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '<project_table:pipeline\\logs\\run_log.csv>'
+=== 2026-12-14 08:15:00 end daily_load rc=1

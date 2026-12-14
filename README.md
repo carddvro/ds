@@ -110,6 +110,30 @@ py -m collector.collect --backfill
 The one-off backfill waits while a daily collection is still running (at most until the end of the window), so the two
 never write to the project database at the same time.
 
+## Reproduce without bank access
+
+Everything below runs from a fresh clone on the synthetic sample and the published `evidence/`. No connection to the
+bank is needed. Windows, Python launcher `py`, run from the repository root:
+
+```
+git clone https://github.com/carddvro/ds.git
+cd ds
+py -m pip install -r requirements.txt
+py -m db.apply_schema                       # creates the project database schema (data/cw2.db)
+py -m pytest -q                             # all tests: collector/API/database (sample) and MOB6 analysis
+py sample/demo.py --days 5                  # 5 days of collection + backfill on the synthetic sample
+py sql/run_queries.py                       # SQL queries q1–q6 -> sql/results/*.csv
+py analysis/mob6_compare.py                 # MOB6 analysis on evidence/collected/vintage_backfill.csv -> results/mob6/
+```
+
+> **Note on `analysis/mob6_compare.py`.** Each run writes a **new** prospective-forecast file
+> `results/mob6/prospective_predictions_<date>_<time>.csv` stamped with the time of that run. It also rewrites the
+> retrospective backtest and `metrics_mob6.json`, which come out the same apart from `created_at`. The original
+> prospective forecasts made before their outcomes were known are in
+> **`results/mob6/prospective_predictions_20261214_112618.csv`** (created 2026-12-14 11:26:06 +05:00). They are listed
+> in `docs/PREDICTIONS_REGISTER.csv`. A file from a later run is a reproduction, not a new forecast. The tested commit and
+> results of this sequence are in `docs/REPRODUCTION.md`.
+
 ## What works only inside the bank
 
 `CW2_DATA_SOURCE=trino` reads the in-house views through the organisation's connection-profile helper

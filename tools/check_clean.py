@@ -3,7 +3,7 @@
   py tools/check_clean.py
 
 Checks exactly the files git would commit (git ls-files --cached --others --exclude-standard):
-  - no file from data/, results/, local/ and no database other than the synthetic sample;
+  - no file from data/, results/ (except results/mob6/), local/ and no database other than the synthetic sample;
   - no Windows user paths, no bearer tokens, no value of CW2_API_TOKEN;
   - no forbidden name from local/forbidden.txt (one per line: in-house catalog, schema and table names, connection
     profiles, host names). That list is itself local and never committed.
@@ -26,6 +26,7 @@ GENERIC = [
     (re.compile(r"(password|passwd|secret)\s*=\s*['\"][^'\"]+['\"]", re.I), "hard-coded secret"),
 ]
 BLOCKED_DIRS = ("data/", "results/", "local/")
+ALLOWED_DIRS = ("results/mob6/",)                  # MOB6 aggregates by cohort, committed by decision 2026-12-14
 ALLOWED_DB = {"sample/cw2_synthetic.db"}
 
 
@@ -63,7 +64,7 @@ def main() -> int:
     secrets_ = [s for s in {token, tok_file.read_text(encoding="ascii").strip() if tok_file.exists() else ""} if s]
     problems = []
     for f in files:
-        if f.startswith(BLOCKED_DIRS):
+        if f.startswith(BLOCKED_DIRS) and not f.startswith(ALLOWED_DIRS):
             problems.append(f"{f}: file from a private folder")
         if f.endswith((".db", ".sqlite")) and f not in ALLOWED_DB:
             problems.append(f"{f}: database file")

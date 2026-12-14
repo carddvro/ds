@@ -8,3 +8,4 @@ run_id,started_at,finished_at,status,source,rows,api_version,snapshot_date,note
 20261209_084500_45fd9b,2026-12-09 08:45:00,2026-12-09 08:45:04,duplicate,daily,0,1.0.0,2026-12-04,snapshot 2026-12-04 is already stored
 20261210_084500_1508bc,2026-12-10 08:45:00,2026-12-10 08:45:03,ok,daily,88,1.0.0,2026-12-09,snapshot 2026-12-09: 88 cohort rows
 20261211_084500_7bfb5e,2026-12-11 08:45:00,2026-12-11 08:45:04,ok,daily,88,1.0.0,2026-12-10,snapshot 2026-12-10: 88 cohort rows
+20261214_084501_ac263a,2026-12-14 08:45:01,2026-12-14 08:45:04,duplicate,daily,0,1.0.0,2026-12-10,snapshot 2026-12-10 is already stored

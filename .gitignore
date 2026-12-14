@@ -1,6 +1,7 @@
 # bank data, results and local settings never leave the work computer
 data/
-results/
+results/*
+!results/mob6/
 local/
 COLLECTION_LOG.md
 *.db

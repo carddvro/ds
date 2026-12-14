@@ -1,0 +1,18 @@
+collection runs: 9; by status: {'ok': 5, 'failed': 3, 'duplicate': 1}
+cohort_status rows: 352; snapshots: ['2026-12-03', '2026-12-04', '2026-12-09', '2026-12-10']
+rows per snapshot: {'2026-12-03': 88, '2026-12-04': 88, '2026-12-09': 88, '2026-12-10': 88}
+vintage_backfill rows: 717 (history, not primary)
+holdout microloan: MAE model 0.52 p.p., B0 0.55 p.p.; model closer in 3/6 cohorts; sign test p=1.000; coverage 6/6
+holdout consumer loan: MAE model 2.76 p.p., B0 5.58 p.p.; model closer in 6/6 cohorts; sign test p=0.031; coverage 2/6
+monitor microloan 2026-09: n=1089, forecast 2.83% [0.55-5.11], collected 61+ now 0.28% at age 3.0
+monitor microloan 2026-10: n=1236, forecast 2.83% [0.58-5.08], collected 61+ now 0.00% at age 2.0
+monitor microloan 2026-11: n=1002, forecast 2.40% [0.42-4.39], collected 61+ now 0.00% at age 1.0
+monitor consumer loan 2026-09: n=389, forecast 4.36% [0.00-9.07], collected 61+ now 0.77% at age 3.0
+monitor consumer loan 2026-10: n=1096, forecast 4.26% [0.00-8.59], collected 61+ now 0.00% at age 2.0
+monitor consumer loan 2026-11: n=1419, forecast 4.54% [0.00-9.12], collected 61+ now 0.00% at age 1.0
+monitor mortgage 2026-09: n=1200, forecast 6.19% [0.00-17.27], collected 61+ now 2.09% at age 3.0
+monitor mortgage 2026-10: n=991, forecast 6.92% [0.00-19.31], collected 61+ now 0.00% at age 2.0
+monitor mortgage 2026-11: n=959, forecast 6.45% [0.00-18.01], collected 61+ now 0.00% at age 1.0
+rerun 02.12 holdout consumer loan (2026-03..2026-07, a3): MAE 3.07 p.p., bias 2.98, coverage 4/5
+rerun 02.12 holdout microloan (2026-03..2026-08, a3): MAE 0.75 p.p., bias 0.42, coverage 6/6
+rerun 02.12 holdout mortgage (2026-03..2026-08, a3): MAE 2.24 p.p., bias 1.68, coverage 6/6
